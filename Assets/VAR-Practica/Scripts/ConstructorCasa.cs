@@ -32,7 +32,6 @@ namespace VARPractica
 
         [Header("Opciones")]
         public bool construirTecho = true;
-        public bool mostrarNombres = true;
         [Tooltip("Si la casa está vacía al darle Play, la construye en ese momento.")]
         public bool construirAlIniciarSiVacia = true;
 
@@ -73,13 +72,14 @@ namespace VARPractica
             raizLuces = Grupo("Luces");
             raizApagadores = Grupo("Apagadores");
 
+            var beige = new Color(0.961f, 0.961f, 0.863f); // #F5F5DC
             var espacios = new[]
             {
-                new Espacio("Cochera",  0, 0,  4,  6, new Color(0.55f, 0.55f, 0.55f)),
-                new Espacio("Sala",     4, 0, 14,  5, new Color(0.76f, 0.60f, 0.42f)),
-                new Espacio("Cuarto 1", 4, 5,  8, 10, new Color(0.62f, 0.72f, 0.85f)),
-                new Espacio("Baño",     8, 5, 10, 10, new Color(0.85f, 0.90f, 0.92f)),
-                new Espacio("Cuarto 2",10, 5, 14, 10, new Color(0.70f, 0.82f, 0.62f)),
+                new Espacio("Cochera",  0, 0,  4,  6, beige),
+                new Espacio("Sala",     4, 0, 14,  5, beige),
+                new Espacio("Cuarto 1", 4, 5,  8, 10, beige),
+                new Espacio("Baño",     8, 5, 10, 10, beige),
+                new Espacio("Cuarto 2",10, 5, 14, 10, beige),
             };
 
             // Terreno
@@ -91,7 +91,6 @@ namespace VARPractica
             {
                 Cubo("Piso " + e.nombre, raizPisos, e.Centro + Vector3.down * 0.05f,
                      new Vector3(e.Ancho, 0.1f, e.Fondo), Mat("Piso " + e.nombre, e.piso));
-                if (mostrarNombres) Letrero(e.nombre, e.Centro + Vector3.up * 0.01f);
                 luces[e.nombre] = Luz(e);
             }
 
@@ -149,7 +148,7 @@ namespace VARPractica
         {
             var raiz = new GameObject(nombre).transform;
             raiz.SetParent(raizMuros, false);
-            var mat = Mat("Muro", new Color(0.96f, 0.94f, 0.88f));
+            var mat = Mat("Muro", new Color(0.980f, 0.855f, 0.867f)); // #FADADD
 
             Vector3 dir = (b - a).normalized;
             float largo = Vector3.Distance(a, b);
@@ -262,27 +261,6 @@ namespace VARPractica
             var f = destino.GetType().GetField(campo, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             if (f == null) { Debug.LogWarning($"{destino.GetType().Name} no tiene el campo '{campo}'"); return; }
             f.SetValue(destino, valor);
-        }
-
-        void Letrero(string texto, Vector3 posicion)
-        {
-            var go = new GameObject("Letrero " + texto);
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = posicion;
-            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            var tm = go.AddComponent<TextMesh>();
-            tm.text = texto;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.fontSize = 64;
-            tm.characterSize = 0.06f;
-            tm.color = new Color(0.15f, 0.15f, 0.15f);
-            var fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (fuente != null)
-            {
-                tm.font = fuente;
-                go.GetComponent<MeshRenderer>().sharedMaterial = fuente.material;
-            }
         }
 
         // ---------- utilidades ----------
